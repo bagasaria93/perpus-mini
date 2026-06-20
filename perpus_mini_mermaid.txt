@@ -1,0 +1,36 @@
+flowchart TD
+    MULAI([MULAI]) --> INPUT[/"Input Username & Password"/]
+    INPUT --> VAL{Input Valid?}
+    VAL -- Tidak --> ERR1[Tampilkan Pesan Field Kosong]
+    ERR1 --> INPUT
+    VAL -- Ya --> CEK[Cek Kredensial di Database]
+    CEK --> COK{Kredensial Cocok?}
+    COK -- Tidak --> ERR2[Tampilkan Pesan Login Gagal]
+    ERR2 --> INPUT
+    COK -- Ya --> SESI[Buat Sesi Login]
+    SESI --> DASH[DASHBOARD]
+    DASH --> MENU([Pilih Menu])
+
+    MENU --> MB{Manajemen Buku?}
+    MB -- Ya --> PPB[[Manajemen Buku - Tambah / Edit / Hapus]]
+    PPB --> MENU
+    MB -- Tidak --> MA{Manajemen Anggota?}
+    MA -- Ya --> PPA[[Manajemen Anggota - Tambah / Edit / Hapus]]
+    PPA --> MENU
+    MA -- Tidak --> MP{Peminjaman Buku?}
+    MP -- Ya --> PPP[[Peminjaman Buku - Cek Denda, Limit, Stok, Catat]]
+    PPP --> MENU
+    MP -- Tidak --> MK{Kembalikan Buku?}
+    MK -- Ya --> PPK[[Pengembalian Buku - Update Status, Hitung Denda]]
+    PPK --> MENU
+    MK -- Tidak --> MD{Pelunasan Denda?}
+    MD -- Ya --> PPD[[Pelunasan Denda - Konfirmasi, Tandai Lunas]]
+    PPD --> MENU
+    MD -- Tidak --> MR{Rekap dan Export CSV?}
+    MR -- Ya --> PPR[[Rekap dan Export - Filter, Tampil, Unduh]]
+    PPR --> MENU
+    MR -- Tidak --> ML{Logout?}
+    ML -- Tidak --> MENU
+    ML -- Ya --> HPS[Hapus Sesi Login dan Invalidasi Token]
+    HPS --> RED[Redirect ke Halaman Login]
+    RED --> SELESAI([SELESAI])

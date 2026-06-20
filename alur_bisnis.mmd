@@ -1,0 +1,154 @@
+flowchart TD
+
+  MU([MULAI]) --> IL
+
+  %% LOGIN
+  IL[/"Petugas Memasukkan Username dan Password"/]
+  IV{"Data Login Lengkap?"}
+  IK{"Akun Dikenali?"}
+  IE1["Sistem Menampilkan Peringatan Field Kosong"]
+  IE2["Sistem Menampilkan Peringatan Login Gagal"]
+  ID["Petugas Masuk ke Dashboard"]
+  PM(["PETUGAS MEMILIH MENU"])
+
+  IL --> IV
+  IV -- Tidak --> IE1 --> IL
+  IV -- Ya --> IK
+  IK -- Tidak --> IE2 --> IL
+  IK -- Ya --> ID --> PM
+
+  %% MANAJEMEN BUKU
+  BM{"Kelola Data Buku?"}
+  BA{"Petugas Memilih Aksi"}
+  BT1[/"Petugas Mengisi: Judul, Pengarang, Jumlah Stok"/]
+  BTV{"Data Lengkap dan Valid?"}
+  BTVE["Sistem Menampilkan Pesan Kesalahan"]
+  BTS["Sistem Menyimpan Buku, Kode Dibuat Otomatis"]
+  BTK["Buku Baru Muncul di Daftar Buku"]
+  BE1["Petugas Memilih Buku yang Akan Diubah"]
+  BE2[/"Petugas Mengubah: Judul, Pengarang, atau Stok"/]
+  BEV{"Data Lengkap dan Valid?"}
+  BEVE["Sistem Menampilkan Pesan Kesalahan"]
+  BEK["Data Buku Berhasil Diperbarui"]
+  BH1["Petugas Memilih Buku yang Akan Dihapus"]
+  BHC{"Buku Masih Dipinjam Anggota?"}
+  BHE["Sistem Menolak: Buku Tidak Bisa Dihapus"]
+  BHK{"Petugas Konfirmasi Hapus?"}
+  BHM["Buku Dihapus dari Daftar"]
+
+  PM --> BM
+  BM -- Ya --> BA
+  BA -- Tambah Buku --> BT1 --> BTV
+  BTV -- Tidak --> BTVE --> PM
+  BTV -- Ya --> BTS --> BTK --> PM
+  BA -- Edit Buku --> BE1 --> BE2 --> BEV
+  BEV -- Tidak --> BEVE --> PM
+  BEV -- Ya --> BEK --> PM
+  BA -- Hapus Buku --> BH1 --> BHC
+  BHC -- Ya --> BHE --> PM
+  BHC -- Tidak --> BHK
+  BHK -- Tidak --> PM
+  BHK -- Ya --> BHM --> PM
+
+  %% MANAJEMEN ANGGOTA
+  AM{"Kelola Data Anggota?"}
+  AA{"Petugas Memilih Aksi"}
+  AT1[/"Petugas Mengisi: Nama dan Nomor Telepon"/]
+  ATV{"Data Valid?"}
+  ATVE["Sistem Menampilkan Pesan Kesalahan"]
+  ATS["Sistem Menyimpan Anggota, Kode Dibuat Otomatis"]
+  ATK["Anggota Baru Terdaftar di Sistem"]
+  AE1["Petugas Memilih Anggota yang Akan Diubah"]
+  AE2[/"Petugas Mengubah: Nama atau Nomor Telepon"/]
+  AEV{"Data Valid?"}
+  AEVE["Sistem Menampilkan Pesan Kesalahan"]
+  AEK["Data Anggota Berhasil Diperbarui"]
+  AH1["Petugas Memilih Anggota yang Akan Dihapus"]
+  AHK{"Petugas Konfirmasi?"}
+  AHM["Anggota Dihapus dari Sistem"]
+
+  BM -- Tidak --> AM
+  AM -- Ya --> AA
+  AA -- Tambah Anggota --> AT1 --> ATV
+  ATV -- Tidak --> ATVE --> PM
+  ATV -- Ya --> ATS --> ATK --> PM
+  AA -- Edit Anggota --> AE1 --> AE2 --> AEV
+  AEV -- Tidak --> AEVE --> PM
+  AEV -- Ya --> AEK --> PM
+  AA -- Hapus Anggota --> AH1 --> AHK
+  AHK -- Tidak --> PM
+  AHK -- Ya --> AHM --> PM
+
+  %% PEMINJAMAN
+  PP{"Catat Peminjaman?"}
+  PI[/"Petugas Memilih Anggota dan Buku"/]
+  PD{"Anggota Masih Punya Denda Belum Lunas?"}
+  PDE["Sistem Menolak: Lunasi Denda Terlebih Dahulu"]
+  PL{"Anggota Sudah Pinjam 3 Buku?"}
+  PLE["Sistem Menolak: Batas Maksimal 3 Buku"]
+  PS{"Stok Buku Tersedia?"}
+  PSE["Sistem Menolak: Buku Habis Dipinjam"]
+  PRC["Sistem Mencatat Peminjaman, Tenggat 7 Hari"]
+  POK["Peminjaman Tercatat, Stok Buku Berkurang 1"]
+
+  AM -- Tidak --> PP
+  PP -- Ya --> PI --> PD
+  PD -- Ya --> PDE --> PM
+  PD -- Tidak --> PL
+  PL -- Ya --> PLE --> PM
+  PL -- Tidak --> PS
+  PS -- Tidak --> PSE --> PM
+  PS -- Ya --> PRC --> POK --> PM
+
+  %% PENGEMBALIAN
+  KM{"Catat Pengembalian?"}
+  KI[/"Petugas Memilih Peminjaman yang Akan Dikembalikan"/]
+  KK{"Petugas Konfirmasi?"}
+  KH{"Pengembalian Melebihi Tenggat?"}
+  KOK["Pengembalian Dicatat Tanpa Denda"]
+  KDK["Pengembalian Dicatat, Denda Otomatis Dibuat"]
+
+  PP -- Tidak --> KM
+  KM -- Ya --> KI --> KK
+  KK -- Tidak --> PM
+  KK -- Ya --> KH
+  KH -- Tidak --> KOK --> PM
+  KH -- Ya --> KDK --> PM
+
+  %% PELUNASAN DENDA
+  DM{"Kelola Denda?"}
+  DI[/"Petugas Memilih Denda yang Akan Dilunasi"/]
+  DK{"Petugas Konfirmasi?"}
+  DOK["Denda Ditandai Sudah Lunas"]
+
+  KM -- Tidak --> DM
+  DM -- Ya --> DI --> DK
+  DK -- Tidak --> PM
+  DK -- Ya --> DOK --> PM
+
+  %% REKAP
+  RM{"Lihat Rekap?"}
+  RI[/"Petugas Mengatur Filter Periode atau Kata Kunci (opsional)"/]
+  RT["Sistem Menampilkan Riwayat Peminjaman"]
+  RE{"Petugas Ingin Export Data?"}
+  RD["File CSV Terunduh ke Perangkat Petugas"]
+
+  DM -- Tidak --> RM
+  RM -- Ya --> RI --> RT --> RE
+  RE -- Tidak --> PM
+  RE -- Ya --> RD --> PM
+
+  %% LOGOUT
+  LM{"Keluar dari Sistem?"}
+  LH["Sesi Petugas Diakhiri"]
+  LR["Sistem Kembali ke Halaman Login"]
+  SE([SELESAI])
+
+  RM -- Tidak --> LM
+  LM -- Tidak --> PM
+  LM -- Ya --> LH --> LR --> SE
+
+  style MU fill:#d5e8d4,stroke:#82b366,font-weight:bold
+  style SE fill:#f8cecc,stroke:#b85450,font-weight:bold
+  style PM fill:#fff2cc,stroke:#d6b656,font-weight:bold
+  style ID fill:#dae8fc,stroke:#6c8ebf,font-weight:bold

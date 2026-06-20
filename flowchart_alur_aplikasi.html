@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Flowchart 1 - Alur Aplikasi Sistem PerpusMini</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f0f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.header { background: #fff; padding: 10px 16px; border-bottom: 1px solid #ddd; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.header h1 { font-size: 13px; color: #222; }
+.header p  { font-size: 11px; color: #888; margin-top: 2px; }
+.controls { display: flex; gap: 8px; align-items: center; }
+.controls button {
+  padding: 5px 12px; font-size: 13px; border: 1px solid #ccc;
+  background: #fff; border-radius: 4px; cursor: pointer; font-weight: bold;
+}
+.controls button:hover { background: #eee; }
+.controls span { font-size: 12px; color: #555; min-width: 48px; text-align: center; }
+.hint { font-size: 10px; color: #aaa; margin-left: 8px; }
+.canvas {
+  flex: 1; overflow: hidden; cursor: grab; background:
+    radial-gradient(circle, #ccc 1px, transparent 1px) 0 0 / 24px 24px;
+  position: relative;
+}
+.canvas.grabbing { cursor: grabbing; }
+.inner {
+  position: absolute; top: 0; left: 0;
+  transform-origin: 0 0;
+  display: inline-block;
+  padding: 40px;
+}
+.mermaid { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>Flowchart 1 - Alur Aplikasi Sistem PerpusMini</h1>
+    <p>Alur teknis sistem: validasi, proses data, penanganan error</p>
+  </div>
+  <div class="controls">
+    <button id="zoomIn">+</button>
+    <span id="zoomLevel">100%</span>
+    <button id="zoomOut">-</button>
+    <button id="zoomReset">Reset</button>
+    <span class="hint">Scroll = zoom &nbsp;|&nbsp; Drag = geser</span>
+  </div>
+</div>
+<div class="canvas" id="canvas">
+  <div class="inner" id="inner">
+    <div class="mermaid">
+flowchart TD
+
+  MU([MULAI]) --> IL
+
+  %% LOGIN
+  IL[/"Input Username dan Password"/]
+  IV{"Field Tidak\nKosong?"}
+  IC["Auth::attempt(username, password)"]
+  IK{"Kredensial\nDitemukan di DB?"}
+  IE1["Redirect Back\ndengan Pesan Error"]
+  IE2["Redirect Back\ndengan Pesan Error"]
+  IS["Session Regenerate\nBuat Sesi Login"]
+  ID["Redirect ke Dashboard"]
+  PM(["PILIH MENU via Sidebar"])
+
+  IL --> IV
+  IV -- Tidak --> IE1 --> IL
+  IV -- Ya --> IC --> IK
+  IK -- Tidak --> IE2 --> IL
+  IK -- Ya --> IS --> ID --> PM
+
+  %% MANAJEMEN BUKU
+  BM{"Buka Halaman\nManajemen Buku?"}
+  BA{"Aksi\nDipilih"}
+
+  BT1[/"Input: Judul, Pengarang, Stok\n(Kode TIDAK diinput)"/]
+  BTV{"StoreBukuRequest\nValid?"}
+  BTVE["Redirect Back\ndengan Pesan Validasi"]
+  BTG["BukuService::generateKode()\nOtomatis BK001, BK002, ..."]
+  BTS2["Validasi stok tidak negatif"]
+  BTS["DB::transaction\nBuku::create(data)"]
+  BTK["Redirect dengan\nPesan Berhasil Ditambah"]
+
+  BE1["Pilih Buku dari Daftar"]
+  BE2[/"Input: Judul, Pengarang, Stok\n(Kode tidak bisa diubah)"/]
+  BEV{"UpdateBukuRequest\nValid?"}
+  BEVE["Redirect Back\ndengan Pesan Validasi"]
+  BES["Validasi stok tidak negatif"]
+  BEU["buku->update(data)"]
+  BEK["Redirect dengan\nPesan Berhasil Diperbarui"]
+
+  BH1["Pilih Buku dari Daftar"]
+  BHC{"Buku Sedang\nDipinjam?"}
+  BHE["Redirect dengan\nPesan Gagal Dihapus"]
+  BHD["buku->delete() Soft Delete"]
+  BHM["Redirect dengan\nPesan Berhasil Dihapus"]
+
+  PM --> BM
+  BM -- Ya --> BA
+  BA -- Tambah --> BT1 --> BTV
+  BTV -- Tidak Valid --> BTVE --> PM
+  BTV -- Valid --> BTG --> BTS2 --> BTS --> BTK --> PM
+  BA -- Edit --> BE1 --> BE2 --> BEV
+  BEV -- Tidak Valid --> BEVE --> PM
+  BEV -- Valid --> BES --> BEU --> BEK --> PM
+  BA -- Hapus --> BH1 --> BHC
+  BHC -- Ya --> BHE --> PM
+  BHC -- Tidak --> BHD --> BHM --> PM
+
+  %% MANAJEMEN ANGGOTA
+  AM{"Buka Halaman\nManajemen Anggota?"}
+  AA{"Aksi\nDipilih"}
+
+  AT1[/"Input: Nama,\nTelepon (opsional)"/]
+  ATV{"StoreAnggotaRequest\nValid?"}
+  ATVE["Redirect Back\ndengan Pesan Validasi"]
+  ATG["AnggotaService::generateKode()\nOtomatis PM-001, PM-002, ..."]
+  ATS["Anggota::create(data)"]
+  ATK["Redirect dengan\nPesan Berhasil Ditambah"]
+
+  AE1["Pilih Anggota dari Daftar"]
+  AE2[/"Input: Nama, Telepon"/]
+  AEV{"UpdateAnggotaRequest\nValid?"}
+  AEVE["Redirect Back\ndengan Pesan Validasi"]
+  AEU["anggota->update(data)"]
+  AEK["Redirect dengan\nPesan Berhasil Diperbarui"]
+
+  AH1["Pilih Anggota dari Daftar"]
+  AHK{"Konfirmasi\nHapus?"}
+  AHD["anggota->delete() Soft Delete"]
+  AHM["Redirect dengan\nPesan Berhasil Dihapus"]
+
+  BM -- Tidak --> AM
+  AM -- Ya --> AA
+  AA -- Tambah --> AT1 --> ATV
+  ATV -- Tidak Valid --> ATVE --> PM
+  ATV -- Valid --> ATG --> ATS --> ATK --> PM
+  AA -- Edit --> AE1 --> AE2 --> AEV
+  AEV -- Tidak Valid --> AEVE --> PM
+  AEV -- Valid --> AEU --> AEK --> PM
+  AA -- Hapus --> AH1 --> AHK
+  AHK -- Tidak --> PM
+  AHK -- Ya --> AHD --> AHM --> PM
+
+  %% PEMINJAMAN
+  PP{"Buka Halaman\nPeminjaman?"}
+  PI[/"Pilih Anggota dan\nPilih Buku dari Dropdown"/]
+  PV{"Request\nValid?"}
+  PVE["Redirect dengan\nPesan Validasi Error"]
+  PD{"cekDendaBelumLunas\n(anggota_id)?"}
+  PDE["Redirect dengan\nPesan Ada Denda"]
+  PL{"hitungPinjamanAktif\n>= MAKS_PINJAMAN (3)?"}
+  PLE["Redirect dengan\nPesan Batas Pinjaman"]
+  PS{"Buku::lockForUpdate()\nstok <= 0?"}
+  PSE["Redirect dengan\nPesan Stok Habis"]
+  PKS["buku->decrement(stok)"]
+  PRC["Peminjaman::create\ntgl_pinjam = today()\ntgl_kembali = today() + 7 hari\nstatus = dipinjam"]
+  POK["Redirect dengan\nPesan Peminjaman Berhasil"]
+
+  AM -- Tidak --> PP
+  PP -- Ya --> PI --> PV
+  PV -- Tidak Valid --> PVE --> PM
+  PV -- Valid --> PD
+  PD -- Ya --> PDE --> PM
+  PD -- Tidak --> PL
+  PL -- Ya --> PLE --> PM
+  PL -- Tidak --> PS
+  PS -- Ya --> PSE --> PM
+  PS -- Tidak --> PKS --> PRC --> POK --> PM
+
+  %% PENGEMBALIAN
+  KM{"Buka Halaman\nKembalikan Buku?"}
+  KI[/"Pilih Peminjaman\nAktif dari Daftar"/]
+  KK{"Konfirmasi\nPengembalian?"}
+  KT["peminjaman->update\ntgl_kembali_aktual = today()\nstatus = dikembalikan"]
+  KS["buku->withTrashed()\n->increment(stok)"]
+  KH{"hitungDenda(peminjaman)\n> 0?"}
+  KOK["Redirect dengan\nPesan Berhasil Tanpa Denda"]
+  KD["Hitung: selisihHari\nx config(denda_per_hari, 1000)"]
+  KDR["Denda::create\njumlah = hasil hitung\nstatus = belum_lunas"]
+  KDK["Redirect dengan\nPesan Berhasil dan Nominal Denda"]
+
+  PP -- Tidak --> KM
+  KM -- Ya --> KI --> KK
+  KK -- Tidak --> PM
+  KK -- Ya --> KT --> KS --> KH
+  KH -- Tidak --> KOK --> PM
+  KH -- Ya --> KD --> KDR --> KDK --> PM
+
+  %% PELUNASAN DENDA
+  DM{"Buka Halaman\nDenda?"}
+  DI[/"Pilih Denda\nBerstatus Belum Lunas"/]
+  DK{"Konfirmasi\nLunas?"}
+  DU["denda->update\nstatus = lunas"]
+  DOK["Redirect dengan\nPesan Denda Lunas"]
+
+  KM -- Tidak --> DM
+  DM -- Ya --> DI --> DK
+  DK -- Tidak --> PM
+  DK -- Ya --> DU --> DOK --> PM
+
+  %% REKAP
+  RM{"Buka Halaman\nRekap?"}
+  RI[/"Input Filter: dari, sampai,\ncari (semua opsional)"/]
+  RF{"Parameter\nFilter Ada?"}
+  RQ["Query: Peminjaman::with\nAnggota, Buku, Denda\ntanpa filter"]
+  RQF["Query dengan WHERE\nperiode dan LIKE kata kunci"]
+  RT["Render View Tabel Rekap\ndengan Pagination"]
+  RE{"Klik Export\nCSV?"}
+  RG["RekapController::exportCsv()\nGenerate response CSV"]
+  RD["Browser Download\nFile CSV"]
+
+  DM -- Tidak --> RM
+  RM -- Ya --> RI --> RF
+  RF -- Tidak --> RQ --> RT
+  RF -- Ya --> RQF --> RT
+  RT --> RE
+  RE -- Tidak --> PM
+  RE -- Ya --> RG --> RD --> PM
+
+  %% LOGOUT
+  LM{"Klik\nLogout?"}
+  LH["Auth::logout()\nSession::invalidate()\nSession::regenerateToken()"]
+  LR["Redirect ke Route Login"]
+  SE([SELESAI])
+
+  RM -- Tidak --> LM
+  LM -- Tidak --> PM
+  LM -- Ya --> LH --> LR --> SE
+
+  style MU fill:#d5e8d4,stroke:#82b366,font-weight:bold
+  style SE fill:#f8cecc,stroke:#b85450,font-weight:bold
+  style PM fill:#fff2cc,stroke:#d6b656,font-weight:bold
+  style ID fill:#dae8fc,stroke:#6c8ebf,font-weight:bold
+</div>
+  </div>
+</div>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default',
+  flowchart: { curve: 'orthogonal', nodeSpacing: 40, rankSpacing: 50 } });
+
+const canvas = document.getElementById('canvas');
+const inner  = document.getElementById('inner');
+const zoomLbl = document.getElementById('zoomLevel');
+
+let scale = 0.8, tx = 40, ty = 40;
+let panning = false, sx, sy;
+
+function applyTransform() {
+  inner.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  zoomLbl.textContent = Math.round(scale * 100) + '%';
+}
+applyTransform();
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const newScale = Math.max(0.1, Math.min(8, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+canvas.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  panning = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  canvas.classList.add('grabbing');
+});
+window.addEventListener('mousemove', e => {
+  if (!panning) return;
+  tx = e.clientX - sx; ty = e.clientY - sy;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  panning = false; canvas.classList.remove('grabbing');
+});
+
+document.getElementById('zoomIn').onclick  = () => { scale = Math.min(8, scale * 1.2); applyTransform(); };
+document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.1, scale / 1.2); applyTransform(); };
+document.getElementById('zoomReset').onclick = () => { scale = 0.8; tx = 40; ty = 40; applyTransform(); };
+</script>
+</body>
+</html>

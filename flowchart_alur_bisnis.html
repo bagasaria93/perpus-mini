@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Flowchart 2 - Alur Bisnis Sistem PerpusMini</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f0f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.header { background: #fff; padding: 10px 16px; border-bottom: 1px solid #ddd; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.header h1 { font-size: 13px; color: #222; }
+.header p  { font-size: 11px; color: #888; margin-top: 2px; }
+.controls { display: flex; gap: 8px; align-items: center; }
+.controls button {
+  padding: 5px 12px; font-size: 13px; border: 1px solid #ccc;
+  background: #fff; border-radius: 4px; cursor: pointer; font-weight: bold;
+}
+.controls button:hover { background: #eee; }
+.controls span { font-size: 12px; color: #555; min-width: 48px; text-align: center; }
+.hint { font-size: 10px; color: #aaa; margin-left: 8px; }
+.canvas {
+  flex: 1; overflow: hidden; cursor: grab; background:
+    radial-gradient(circle, #ccc 1px, transparent 1px) 0 0 / 24px 24px;
+  position: relative;
+}
+.canvas.grabbing { cursor: grabbing; }
+.inner {
+  position: absolute; top: 0; left: 0;
+  transform-origin: 0 0;
+  display: inline-block;
+  padding: 40px;
+}
+.mermaid { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>Flowchart 2 - Alur Bisnis Sistem PerpusMini</h1>
+    <p>Proses bisnis dari sudut pandang petugas perpustakaan</p>
+  </div>
+  <div class="controls">
+    <button id="zoomIn">+</button>
+    <span id="zoomLevel">100%</span>
+    <button id="zoomOut">-</button>
+    <button id="zoomReset">Reset</button>
+    <span class="hint">Scroll = zoom &nbsp;|&nbsp; Drag = geser</span>
+  </div>
+</div>
+<div class="canvas" id="canvas">
+  <div class="inner" id="inner">
+    <div class="mermaid">
+flowchart TD
+
+  MU([MULAI]) --> IL
+
+  %% LOGIN
+  IL[/"Petugas Memasukkan\nUsername dan Password"/]
+  IV{"Data Login\nLengkap?"}
+  IK{"Akun\nDikenali?"}
+  IE1["Sistem Menampilkan\nPeringatan Field Kosong"]
+  IE2["Sistem Menampilkan\nPeringatan Login Gagal"]
+  ID["Petugas Masuk\nke Dashboard"]
+  PM(["PETUGAS MEMILIH MENU"])
+
+  IL --> IV
+  IV -- Tidak --> IE1 --> IL
+  IV -- Ya --> IK
+  IK -- Tidak --> IE2 --> IL
+  IK -- Ya --> ID --> PM
+
+  %% MANAJEMEN BUKU
+  BM{"Kelola\nData Buku?"}
+  BA{"Petugas Memilih\nAksi"}
+
+  BT1[/"Petugas Mengisi:\nJudul, Pengarang, Jumlah Stok"/]
+  BTV{"Data\nLengkap dan Valid?"}
+  BTVE["Sistem Menampilkan\nPesan Kesalahan"]
+  BTS["Sistem Menyimpan Buku\nKode Dibuat Otomatis oleh Sistem"]
+  BTK["Buku Baru Muncul\ndi Daftar Buku"]
+
+  BE1["Petugas Memilih\nBuku yang Akan Diubah"]
+  BE2[/"Petugas Mengubah:\nJudul, Pengarang, atau Stok"/]
+  BEV{"Data\nLengkap dan Valid?"}
+  BEVE["Sistem Menampilkan\nPesan Kesalahan"]
+  BEK["Data Buku\nBerhasil Diperbarui"]
+
+  BH1["Petugas Memilih\nBuku yang Akan Dihapus"]
+  BHC{"Buku Masih\nDipinjam Anggota?"}
+  BHE["Sistem Menolak:\nBuku Tidak Bisa Dihapus"]
+  BHM["Buku Dihapus\ndari Daftar"]
+
+  PM --> BM
+  BM -- Ya --> BA
+  BA -- Tambah Buku --> BT1 --> BTV
+  BTV -- Tidak --> BTVE --> PM
+  BTV -- Ya --> BTS --> BTK --> PM
+  BA -- Edit Buku --> BE1 --> BE2 --> BEV
+  BEV -- Tidak --> BEVE --> PM
+  BEV -- Ya --> BEK --> PM
+  BA -- Hapus Buku --> BH1 --> BHC
+  BHC -- Ya --> BHE --> PM
+  BHC -- Tidak --> BHM --> PM
+
+  %% MANAJEMEN ANGGOTA
+  AM{"Kelola\nData Anggota?"}
+  AA{"Petugas Memilih\nAksi"}
+
+  AT1[/"Petugas Mengisi:\nNama dan Nomor Telepon"/]
+  ATV{"Data\nValid?"}
+  ATVE["Sistem Menampilkan\nPesan Kesalahan"]
+  ATS["Sistem Menyimpan Anggota\nKode Anggota Dibuat Otomatis"]
+  ATK["Anggota Baru Terdaftar\ndi Sistem"]
+
+  AE1["Petugas Memilih\nAnggota yang Akan Diubah"]
+  AE2[/"Petugas Mengubah:\nNama atau Nomor Telepon"/]
+  AEV{"Data\nValid?"}
+  AEVE["Sistem Menampilkan\nPesan Kesalahan"]
+  AEK["Data Anggota\nBerhasil Diperbarui"]
+
+  AH1["Petugas Memilih\nAnggota yang Akan Dihapus"]
+  AHK{"Petugas\nKonfirmasi?"}
+  AHM["Anggota Dihapus\ndari Sistem"]
+
+  BM -- Tidak --> AM
+  AM -- Ya --> AA
+  AA -- Tambah Anggota --> AT1 --> ATV
+  ATV -- Tidak --> ATVE --> PM
+  ATV -- Ya --> ATS --> ATK --> PM
+  AA -- Edit Anggota --> AE1 --> AE2 --> AEV
+  AEV -- Tidak --> AEVE --> PM
+  AEV -- Ya --> AEK --> PM
+  AA -- Hapus Anggota --> AH1 --> AHK
+  AHK -- Tidak --> PM
+  AHK -- Ya --> AHM --> PM
+
+  %% PEMINJAMAN
+  PP{"Catat\nPeminjaman?"}
+  PI[/"Petugas Memilih\nAnggota dan Buku"/]
+  PD{"Anggota Masih Punya\nDenda Belum Lunas?"}
+  PDE["Sistem Menolak:\nLunasi Denda Terlebih Dahulu"]
+  PL{"Anggota Sudah\nPinjam 3 Buku?"}
+  PLE["Sistem Menolak:\nBatas Maksimal 3 Buku"]
+  PS{"Stok Buku\nTersedia?"}
+  PSE["Sistem Menolak:\nBuku Habis Dipinjam"]
+  PRC["Sistem Mencatat Peminjaman\nTenggat Waktu 7 Hari"]
+  POK["Peminjaman Tercatat\nStok Buku Berkurang 1"]
+
+  AM -- Tidak --> PP
+  PP -- Ya --> PI --> PD
+  PD -- Ya --> PDE --> PM
+  PD -- Tidak --> PL
+  PL -- Ya --> PLE --> PM
+  PL -- Tidak --> PS
+  PS -- Tidak --> PSE --> PM
+  PS -- Ya --> PRC --> POK --> PM
+
+  %% PENGEMBALIAN
+  KM{"Catat\nPengembalian?"}
+  KI[/"Petugas Memilih\nPeminjaman yang Akan Dikembalikan"/]
+  KK{"Petugas\nKonfirmasi?"}
+  KH{"Pengembalian\nMelebihi Tenggat?"}
+  KOK["Pengembalian Dicatat\nTanpa Denda"]
+  KDK["Pengembalian Dicatat\nDenda Otomatis Dibuat"]
+
+  PP -- Tidak --> KM
+  KM -- Ya --> KI --> KK
+  KK -- Tidak --> PM
+  KK -- Ya --> KH
+  KH -- Tidak --> KOK --> PM
+  KH -- Ya --> KDK --> PM
+
+  %% PELUNASAN DENDA
+  DM{"Kelola\nDenda?"}
+  DI[/"Petugas Memilih\nDenda yang Akan Dilunasi"/]
+  DK{"Petugas\nKonfirmasi?"}
+  DOK["Denda Ditandai\nSudah Lunas"]
+
+  KM -- Tidak --> DM
+  DM -- Ya --> DI --> DK
+  DK -- Tidak --> PM
+  DK -- Ya --> DOK --> PM
+
+  %% REKAP
+  RM{"Lihat\nRekap?"}
+  RI[/"Petugas Mengatur Filter\nPeriode atau Kata Kunci (opsional)"/]
+  RT["Sistem Menampilkan\nRiwayat Peminjaman"]
+  RE{"Petugas Ingin\nExport Data?"}
+  RD["File CSV Terunduh\nke Perangkat Petugas"]
+
+  DM -- Tidak --> RM
+  RM -- Ya --> RI --> RT --> RE
+  RE -- Tidak --> PM
+  RE -- Ya --> RD --> PM
+
+  %% LOGOUT
+  LM{"Keluar\ndari Sistem?"}
+  LH["Sesi Petugas\nDiakhiri"]
+  LR["Sistem Kembali\nke Halaman Login"]
+  SE([SELESAI])
+
+  RM -- Tidak --> LM
+  LM -- Tidak --> PM
+  LM -- Ya --> LH --> LR --> SE
+
+  style MU fill:#d5e8d4,stroke:#82b366,font-weight:bold
+  style SE fill:#f8cecc,stroke:#b85450,font-weight:bold
+  style PM fill:#fff2cc,stroke:#d6b656,font-weight:bold
+  style ID fill:#dae8fc,stroke:#6c8ebf,font-weight:bold
+</div>
+  </div>
+</div>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default',
+  flowchart: { curve: 'orthogonal', nodeSpacing: 40, rankSpacing: 50 } });
+
+const canvas = document.getElementById('canvas');
+const inner  = document.getElementById('inner');
+const zoomLbl = document.getElementById('zoomLevel');
+
+let scale = 0.8, tx = 40, ty = 40;
+let panning = false, sx, sy;
+
+function applyTransform() {
+  inner.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  zoomLbl.textContent = Math.round(scale * 100) + '%';
+}
+applyTransform();
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const newScale = Math.max(0.1, Math.min(8, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+canvas.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  panning = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  canvas.classList.add('grabbing');
+});
+window.addEventListener('mousemove', e => {
+  if (!panning) return;
+  tx = e.clientX - sx; ty = e.clientY - sy;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  panning = false; canvas.classList.remove('grabbing');
+});
+
+document.getElementById('zoomIn').onclick  = () => { scale = Math.min(8, scale * 1.2); applyTransform(); };
+document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.1, scale / 1.2); applyTransform(); };
+document.getElementById('zoomReset').onclick = () => { scale = 0.8; tx = 40; ty = 40; applyTransform(); };
+</script>
+</body>
+</html>

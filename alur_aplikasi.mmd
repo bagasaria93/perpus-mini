@@ -1,0 +1,178 @@
+flowchart TD
+
+  MU([MULAI]) --> IL
+
+  %% LOGIN
+  IL[/"Input Username dan Password"/]
+  IV{"Field Tidak Kosong?"}
+  IC["Auth::attempt(username, password)"]
+  IK{"Kredensial Ditemukan di DB?"}
+  IE1["Redirect Back dengan Pesan Error"]
+  IE2["Redirect Back dengan Pesan Error"]
+  IS["Session Regenerate, Buat Sesi Login"]
+  ID["Redirect ke Dashboard"]
+  PM(["PILIH MENU via Sidebar"])
+
+  IL --> IV
+  IV -- Tidak --> IE1 --> IL
+  IV -- Ya --> IC --> IK
+  IK -- Tidak --> IE2 --> IL
+  IK -- Ya --> IS --> ID --> PM
+
+  %% MANAJEMEN BUKU
+  BM{"Buka Halaman Manajemen Buku?"}
+  BA{"Aksi Dipilih"}
+  BT1[/"Input: Judul, Pengarang, Stok (Kode TIDAK diinput)"/]
+  BTV{"StoreBukuRequest Valid?"}
+  BTVE["Redirect Back dengan Pesan Validasi"]
+  BTG["BukuService::generateKode() - Otomatis BK001, BK002, ..."]
+  BTS2["Validasi stok tidak negatif"]
+  BTS["DB::transaction - Buku::create(data)"]
+  BTK["Redirect dengan Pesan Berhasil Ditambah"]
+  BE1["Pilih Buku dari Daftar"]
+  BE2[/"Input: Judul, Pengarang, Stok (Kode tidak bisa diubah)"/]
+  BEV{"UpdateBukuRequest Valid?"}
+  BEVE["Redirect Back dengan Pesan Validasi"]
+  BES["Validasi stok tidak negatif"]
+  BEU["buku->update(data)"]
+  BEK["Redirect dengan Pesan Berhasil Diperbarui"]
+  BH1["Pilih Buku dari Daftar"]
+  BHC{"Buku Sedang Dipinjam?"}
+  BHE["Redirect dengan Pesan Gagal Dihapus"]
+  BHD["buku->delete() Soft Delete"]
+  BHM["Redirect dengan Pesan Berhasil Dihapus"]
+
+  PM --> BM
+  BM -- Ya --> BA
+  BA -- Tambah --> BT1 --> BTV
+  BTV -- Tidak Valid --> BTVE --> PM
+  BTV -- Valid --> BTG --> BTS2 --> BTS --> BTK --> PM
+  BA -- Edit --> BE1 --> BE2 --> BEV
+  BEV -- Tidak Valid --> BEVE --> PM
+  BEV -- Valid --> BES --> BEU --> BEK --> PM
+  BA -- Hapus --> BH1 --> BHC
+  BHC -- Ya --> BHE --> PM
+  BHC -- Tidak --> BHD --> BHM --> PM
+
+  %% MANAJEMEN ANGGOTA
+  AM{"Buka Halaman Manajemen Anggota?"}
+  AA{"Aksi Dipilih"}
+  AT1[/"Input: Nama, Telepon (opsional)"/]
+  ATV{"StoreAnggotaRequest Valid?"}
+  ATVE["Redirect Back dengan Pesan Validasi"]
+  ATG["AnggotaService::generateKode() - Otomatis PM-001, PM-002, ..."]
+  ATS["Anggota::create(data)"]
+  ATK["Redirect dengan Pesan Berhasil Ditambah"]
+  AE1["Pilih Anggota dari Daftar"]
+  AE2[/"Input: Nama, Telepon"/]
+  AEV{"UpdateAnggotaRequest Valid?"}
+  AEVE["Redirect Back dengan Pesan Validasi"]
+  AEU["anggota->update(data)"]
+  AEK["Redirect dengan Pesan Berhasil Diperbarui"]
+  AH1["Pilih Anggota dari Daftar"]
+  AHK{"Konfirmasi Hapus?"}
+  AHD["anggota->delete() Soft Delete"]
+  AHM["Redirect dengan Pesan Berhasil Dihapus"]
+
+  BM -- Tidak --> AM
+  AM -- Ya --> AA
+  AA -- Tambah --> AT1 --> ATV
+  ATV -- Tidak Valid --> ATVE --> PM
+  ATV -- Valid --> ATG --> ATS --> ATK --> PM
+  AA -- Edit --> AE1 --> AE2 --> AEV
+  AEV -- Tidak Valid --> AEVE --> PM
+  AEV -- Valid --> AEU --> AEK --> PM
+  AA -- Hapus --> AH1 --> AHK
+  AHK -- Tidak --> PM
+  AHK -- Ya --> AHD --> AHM --> PM
+
+  %% PEMINJAMAN
+  PP{"Buka Halaman Peminjaman?"}
+  PI[/"Pilih Anggota dan Pilih Buku dari Dropdown"/]
+  PV{"Request Valid?"}
+  PVE["Redirect dengan Pesan Validasi Error"]
+  PD{"cekDendaBelumLunas(anggota_id)?"}
+  PDE["Redirect dengan Pesan Ada Denda"]
+  PL{"hitungPinjamanAktif >= MAKS_PINJAMAN (3)?"}
+  PLE["Redirect dengan Pesan Batas Pinjaman"]
+  PS{"Buku::lockForUpdate() - stok <= 0?"}
+  PSE["Redirect dengan Pesan Stok Habis"]
+  PKS["buku->decrement(stok)"]
+  PRC["Peminjaman::create - tgl_pinjam=today(), tgl_kembali=+7 hari, status=dipinjam"]
+  POK["Redirect dengan Pesan Peminjaman Berhasil"]
+
+  AM -- Tidak --> PP
+  PP -- Ya --> PI --> PV
+  PV -- Tidak Valid --> PVE --> PM
+  PV -- Valid --> PD
+  PD -- Ya --> PDE --> PM
+  PD -- Tidak --> PL
+  PL -- Ya --> PLE --> PM
+  PL -- Tidak --> PS
+  PS -- Ya --> PSE --> PM
+  PS -- Tidak --> PKS --> PRC --> POK --> PM
+
+  %% PENGEMBALIAN
+  KM{"Buka Halaman Kembalikan Buku?"}
+  KI[/"Pilih Peminjaman Aktif dari Daftar"/]
+  KK{"Konfirmasi Pengembalian?"}
+  KT["peminjaman->update - tgl_kembali_aktual=today(), status=dikembalikan"]
+  KS["buku->withTrashed()->increment(stok)"]
+  KH{"hitungDenda(peminjaman) > 0?"}
+  KOK["Redirect dengan Pesan Berhasil Tanpa Denda"]
+  KD["Hitung: selisihHari x config(denda_per_hari, 1000)"]
+  KDR["Denda::create - jumlah=hasil hitung, status=belum_lunas"]
+  KDK["Redirect dengan Pesan Berhasil dan Nominal Denda"]
+
+  PP -- Tidak --> KM
+  KM -- Ya --> KI --> KK
+  KK -- Tidak --> PM
+  KK -- Ya --> KT --> KS --> KH
+  KH -- Tidak --> KOK --> PM
+  KH -- Ya --> KD --> KDR --> KDK --> PM
+
+  %% PELUNASAN DENDA
+  DM{"Buka Halaman Denda?"}
+  DI[/"Pilih Denda Berstatus Belum Lunas"/]
+  DK{"Konfirmasi Lunas?"}
+  DU["denda->update - status=lunas"]
+  DOK["Redirect dengan Pesan Denda Lunas"]
+
+  KM -- Tidak --> DM
+  DM -- Ya --> DI --> DK
+  DK -- Tidak --> PM
+  DK -- Ya --> DU --> DOK --> PM
+
+  %% REKAP
+  RM{"Buka Halaman Rekap?"}
+  RI[/"Input Filter: dari, sampai, cari (semua opsional)"/]
+  RF{"Parameter Filter Ada?"}
+  RQ["Query: Peminjaman::with Anggota, Buku, Denda - tanpa filter"]
+  RQF["Query dengan WHERE periode dan LIKE kata kunci"]
+  RT["Render View Tabel Rekap dengan Pagination"]
+  RE{"Klik Export CSV?"}
+  RG["RekapController::exportCsv() - Generate response CSV"]
+  RD["Browser Download File CSV"]
+
+  DM -- Tidak --> RM
+  RM -- Ya --> RI --> RF
+  RF -- Tidak --> RQ --> RT
+  RF -- Ya --> RQF --> RT
+  RT --> RE
+  RE -- Tidak --> PM
+  RE -- Ya --> RG --> RD --> PM
+
+  %% LOGOUT
+  LM{"Klik Logout?"}
+  LH["Auth::logout() - Session::invalidate() - Session::regenerateToken()"]
+  LR["Redirect ke Route Login"]
+  SE([SELESAI])
+
+  RM -- Tidak --> LM
+  LM -- Tidak --> PM
+  LM -- Ya --> LH --> LR --> SE
+
+  style MU fill:#d5e8d4,stroke:#82b366,font-weight:bold
+  style SE fill:#f8cecc,stroke:#b85450,font-weight:bold
+  style PM fill:#fff2cc,stroke:#d6b656,font-weight:bold
+  style ID fill:#dae8fc,stroke:#6c8ebf,font-weight:bold

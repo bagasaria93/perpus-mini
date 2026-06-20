@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Flowchart Sistem PerpusMini</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff; padding: 24px; display: flex; flex-direction: column; align-items: center; }
+  h1 { font-size: 16px; color: #222; margin-bottom: 4px; text-align: center; }
+  p  { font-size: 11px; color: #666; margin-bottom: 20px; text-align: center; }
+  .mermaid { width: 100%; }
+  @media print { body { padding: 8px; } }
+</style>
+</head>
+<body>
+<h1>Flowchart Sistem Informasi Perpustakaan Mini (PerpusMini)</h1>
+<p>Alur Bisnis Proses Keseluruhan — dari MULAI hingga SELESAI</p>
+<div class="mermaid">
+flowchart TD
+
+    %% ══════════════════════════════════════
+    %% 1. LOGIN
+    %% ══════════════════════════════════════
+    MU([MULAI])
+    IL[/"Input Username dan Password"/]
+    IV{"Input\nValid?"}
+    IE1["Tampilkan Pesan\nField Tidak Boleh Kosong"]
+    IC["Cek Kredensial\ndi Database"]
+    IK{"Kredensial\nCocok?"}
+    IE2["Tampilkan Pesan\nUsername atau Password Salah"]
+    IS["Buat Sesi Login"]
+    ID["DASHBOARD"]
+    PM(["PILIH MENU"])
+
+    MU --> IL --> IV
+    IV -- Tidak --> IE1 --> IL
+    IV -- Ya --> IC --> IK
+    IK -- Tidak --> IE2 --> IL
+    IK -- Ya --> IS --> ID --> PM
+
+    %% ══════════════════════════════════════
+    %% 2. MANAJEMEN BUKU
+    %% ══════════════════════════════════════
+    BM{"Manajemen\nBuku?"}
+    BA{"Pilih Aksi\nBuku"}
+
+    BT1[/"Input Kode, Judul,\nPengarang, Stok"/]
+    BTV{"Input\nValid?"}
+    BTE["Pesan Error\nValidasi Buku"]
+    BTS["Simpan Data\nBuku ke Database"]
+    BTK["Pesan: Buku Berhasil\nDitambahkan"]
+
+    BE1["Pilih Buku\ndari Daftar"]
+    BE2["Tampilkan Form Edit\ndengan Data Lama"]
+    BE3[/"Input Data Buku\nyang Diubah"/]
+    BEV{"Input\nValid?"}
+    BEE["Pesan Error\nValidasi Buku"]
+    BEU["Update Data Buku\ndi Database"]
+    BEK["Pesan: Buku Berhasil\nDiperbarui"]
+
+    BH1["Pilih Buku\ndari Daftar"]
+    BHK{"Konfirmasi\nHapus Buku?"}
+    BHD["Soft Delete Buku\ndi Database"]
+    BHM["Pesan: Buku Berhasil\nDihapus"]
+
+    PM --> BM
+    BM -- Ya --> BA
+    BA -- Tambah --> BT1 --> BTV
+    BTV -- Tidak --> BTE --> BT1
+    BTV -- Ya --> BTS --> BTK --> PM
+    BA -- Edit --> BE1 --> BE2 --> BE3 --> BEV
+    BEV -- Tidak --> BEE --> BE3
+    BEV -- Ya --> BEU --> BEK --> PM
+    BA -- Hapus --> BH1 --> BHK
+    BHK -- Tidak --> PM
+    BHK -- Ya --> BHD --> BHM --> PM
+
+    %% ══════════════════════════════════════
+    %% 3. MANAJEMEN ANGGOTA
+    %% ══════════════════════════════════════
+    AM{"Manajemen\nAnggota?"}
+    AA{"Pilih Aksi\nAnggota"}
+
+    AT1[/"Input Nama,\nTelepon (opsional)"/]
+    ATV{"Input\nValid?"}
+    ATE["Pesan Error\nValidasi Anggota"]
+    ATG["Generate Kode\nAnggota Otomatis"]
+    ATS["Simpan Data\nAnggota ke Database"]
+    ATK["Pesan: Anggota Berhasil\nDitambahkan"]
+
+    AE1["Pilih Anggota\ndari Daftar"]
+    AE2[/"Input Data Anggota\nyang Diubah"/]
+    AEV{"Input\nValid?"}
+    AEE["Pesan Error\nValidasi Anggota"]
+    AEU["Update Data Anggota\ndi Database"]
+    AEK["Pesan: Anggota Berhasil\nDiperbarui"]
+
+    AH1["Pilih Anggota\ndari Daftar"]
+    AHK{"Konfirmasi\nHapus Anggota?"}
+    AHD["Soft Delete Anggota\ndi Database"]
+    AHM["Pesan: Anggota Berhasil\nDihapus"]
+
+    BM -- Tidak --> AM
+    AM -- Ya --> AA
+    AA -- Tambah --> AT1 --> ATV
+    ATV -- Tidak --> ATE --> AT1
+    ATV -- Ya --> ATG --> ATS --> ATK --> PM
+    AA -- Edit --> AE1 --> AE2 --> AEV
+    AEV -- Tidak --> AEE --> AE2
+    AEV -- Ya --> AEU --> AEK --> PM
+    AA -- Hapus --> AH1 --> AHK
+    AHK -- Tidak --> PM
+    AHK -- Ya --> AHD --> AHM --> PM
+
+    %% ══════════════════════════════════════
+    %% 4. PEMINJAMAN BUKU
+    %% ══════════════════════════════════════
+    PP{"Peminjaman\nBuku?"}
+    PI[/"Pilih Anggota\ndan Buku"/]
+    PD{"Ada Denda\nBelum Lunas?"}
+    PDE["Tolak: Anggota Masih\nMemiliki Denda"]
+    PL{"Pinjaman Aktif\nsudah 3 Buku?"}
+    PLE["Tolak: Melebihi\nBatas Pinjaman"]
+    PS{"Stok\nBuku > 0?"}
+    PSE["Tolak: Stok\nBuku Habis"]
+    PKS["Kurangi Stok\nBuku (stok - 1)"]
+    PRC["Buat Record Peminjaman\ntgl pinjam = Hari Ini\ntgl kembali = +7 Hari"]
+    POK["Pesan: Peminjaman\nBerhasil Dicatat"]
+
+    AM -- Tidak --> PP
+    PP -- Ya --> PI --> PD
+    PD -- Ya --> PDE --> PM
+    PD -- Tidak --> PL
+    PL -- Ya --> PLE --> PM
+    PL -- Tidak --> PS
+    PS -- Tidak --> PSE --> PM
+    PS -- Ya --> PKS --> PRC --> POK --> PM
+
+    %% ══════════════════════════════════════
+    %% 5. PENGEMBALIAN BUKU
+    %% ══════════════════════════════════════
+    KM{"Kembalikan\nBuku?"}
+    KI[/"Pilih Peminjaman\nAktif dari Daftar"/]
+    KK{"Konfirmasi\nPengembalian?"}
+    KT["Set tgl Kembali Aktual\n= Hari Ini"]
+    KU["Update Status Peminjaman\n= Dikembalikan"]
+    KS["Tambah Stok\nBuku (stok + 1)"]
+    KH{"Terlambat?\n(hari > 0)"}
+    KOK["Pesan: Pengembalian\nBerhasil, Tanpa Denda"]
+    KD["Hitung Denda\n= Hari Terlambat x Rp1.000"]
+    KDR["Buat Record Denda\nStatus: Belum Lunas"]
+    KDK["Pesan: Pengembalian Berhasil\nDenda Telah Dicatat"]
+
+    PP -- Tidak --> KM
+    KM -- Ya --> KI --> KK
+    KK -- Tidak --> PM
+    KK -- Ya --> KT --> KU --> KS --> KH
+    KH -- Tidak --> KOK --> PM
+    KH -- Ya --> KD --> KDR --> KDK --> PM
+
+    %% ══════════════════════════════════════
+    %% 6. PELUNASAN DENDA
+    %% ══════════════════════════════════════
+    DM{"Pelunasan\nDenda?"}
+    DI[/"Pilih Denda\nBerstatus Belum Lunas"/]
+    DK{"Konfirmasi\nPelunasan?"}
+    DU["Update Status\nDenda = Lunas"]
+    DOK["Pesan: Denda Berhasil\nDitandai Lunas"]
+
+    KM -- Tidak --> DM
+    DM -- Ya --> DI --> DK
+    DK -- Tidak --> PM
+    DK -- Ya --> DU --> DOK --> PM
+
+    %% ══════════════════════════════════════
+    %% 7. REKAP DAN EXPORT CSV
+    %% ══════════════════════════════════════
+    RM{"Rekap dan\nExport CSV?"}
+    RI[/"Input Filter: Periode\ndan Kata Kunci (opsional)"/]
+    RF{"Ada\nFilter?"}
+    RQ["Query Semua\nData Peminjaman"]
+    RQF["Query Data\nSesuai Filter"]
+    RT["Tampilkan\nTabel Rekap"]
+    RE{"Klik\nExport CSV?"}
+    RG["Generate\nFile CSV"]
+    RD["Download\nFile CSV ke Perangkat"]
+
+    DM -- Tidak --> RM
+    RM -- Ya --> RI --> RF
+    RF -- Tidak --> RQ --> RT
+    RF -- Ya --> RQF --> RT
+    RT --> RE
+    RE -- Tidak --> PM
+    RE -- Ya --> RG --> RD --> PM
+
+    %% ══════════════════════════════════════
+    %% 8. LOGOUT
+    %% ══════════════════════════════════════
+    LM{"Logout?"}
+    LH["Hapus Sesi Login\ndan Invalidasi Token"]
+    LR["Redirect ke\nHalaman Login"]
+    SE([SELESAI])
+
+    RM -- Tidak --> LM
+    LM -- Tidak --> PM
+    LM -- Ya --> LH --> LR --> SE
+
+    %% ══════════════════════════════════════
+    %% STYLING
+    %% ══════════════════════════════════════
+    style MU fill:#d5e8d4,stroke:#82b366,color:#000,font-weight:bold
+    style SE fill:#f8cecc,stroke:#b85450,color:#000,font-weight:bold
+    style PM fill:#fff2cc,stroke:#d6b656,color:#000,font-weight:bold
+    style ID fill:#dae8fc,stroke:#6c8ebf,color:#000,font-weight:bold
+    style BM fill:#ffe6cc,stroke:#d79b00,color:#000
+    style AM fill:#ffe6cc,stroke:#d79b00,color:#000
+    style PP fill:#ffe6cc,stroke:#d79b00,color:#000
+    style KM fill:#ffe6cc,stroke:#d79b00,color:#000
+    style DM fill:#ffe6cc,stroke:#d79b00,color:#000
+    style RM fill:#ffe6cc,stroke:#d79b00,color:#000
+    style LM fill:#ffe6cc,stroke:#d79b00,color:#000
+</div>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    flowchart: { curve: 'orthogonal', padding: 20, nodeSpacing: 40, rankSpacing: 50 }
+  });
+</script>
+</body>
+</html>
